@@ -44,7 +44,7 @@ export async function setPreferredModel(userId, model) {
   if (!client) {
     logger.warn(
       { userId, model },
-      'SUPABASE_SERVICE_ROLE_KEY missing: preferred model not persisted'
+      'SUPABASE_SERVICE_ROLE_KEY/SUPABASE_SECRET_KEY missing: preferred model not persisted'
     );
     return false;
   }

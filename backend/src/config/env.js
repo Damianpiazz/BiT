@@ -11,7 +11,10 @@ const envSchema = z
     SUPABASE_ANON_KEY: z.string().optional(),
     SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
     // Optional: enables the users-profile repair path in auth.service.js.
+    // The modern Supabase secret key (sb_secret_...) replaces the legacy
+    // service_role key in supabase-js createClient (see lib/supabase.js).
     SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
+    SUPABASE_SECRET_KEY: z.string().default(''),
     DATABASE_URL: z.string().min(1),
     // Only used by Prisma migrations, not at runtime. Optional so the API can boot
     // without it (the session pooler 5432 is not available on this project).
