@@ -12,8 +12,7 @@ import {
 import ModelSelector from './ModelSelector'
 import useMapPageStore from '@/features/map-page/store/useMapPageStore'
 import useAuthStore from '@/features/auth/store/useAuthStore'
-import { signInWithGoogle } from '@/features/auth/lib/googleAuth'
-import GoogleIcon from '@/features/auth/components/GoogleIcon'
+import LoginButton from '@/features/auth/components/LoginButton'
 
 const initialMessages = [
   {
@@ -508,14 +507,9 @@ function LoginRequired() {
       <p className="max-w-[260px] text-xs text-gray-500">
         El asistente guarda tus conversaciones y personaliza las respuestas con tu historial.
       </p>
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        className="mt-1 flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50"
-      >
-        <GoogleIcon className="h-4 w-4" />
-        Continuar con Google
-      </button>
+      <div className="mt-1">
+        <LoginButton variant="light" />
+      </div>
     </div>
   )
 }

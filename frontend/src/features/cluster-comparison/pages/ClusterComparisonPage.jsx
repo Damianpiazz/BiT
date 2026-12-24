@@ -8,7 +8,6 @@ import { askTerritorio } from '@/features/ai-chat/api/datosService'
 import { getClusters } from '@/features/map-page/api/mapaService'
 import { exportComparisonReport } from '@/shared/lib/pdfReport'
 import useAuthStore from '@/features/auth/store/useAuthStore'
-import { signInWithGoogle } from '@/features/auth/lib/googleAuth'
 
 function formatClusterName(name) {
   return name
@@ -127,10 +126,9 @@ export default function ClusterComparisonPage() {
     if (targetClusters.length === 0) return
 
     // Auth gate: the AI comparison spends credits and requires a session.
-    // Send the user to Google sign-in instead of letting /datos fail with 401.
+    // Prompt login via the navbar instead of letting /datos fail with 401.
     if (!user) {
-      toast.info('Iniciá sesión con Google para comparar zonas con IA')
-      signInWithGoogle()
+      toast.info('Iniciá sesión desde Login para comparar zonas con IA')
       return
     }
 
