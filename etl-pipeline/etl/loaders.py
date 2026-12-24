@@ -155,8 +155,11 @@ def load_clusters(conn, data_dir: Path) -> int | None:
 
 
 def load_antenas_flp(conn, data_dir: Path) -> int:
+    path = referencia_path(data_dir, "antenas_flp.csv")
+    if not path.exists():
+        return 0
     df = pd.read_csv(
-        referencia_path(data_dir, "antenas_flp.csv"),
+        path,
         dtype={"ecgi": str, "cluster": str, "municipio": str},
     )
     df["cluster"] = fix_cluster_names(df["cluster"])
@@ -165,8 +168,11 @@ def load_antenas_flp(conn, data_dir: Path) -> int:
 
 
 def load_assinantes(conn, data_dir: Path) -> int:
+    path = referencia_path(data_dir, "assinantes.csv")
+    if not path.exists():
+        return 0
     df = pd.read_csv(
-        referencia_path(data_dir, "assinantes.csv"),
+        path,
         dtype={
             "assinante_hash": "int32",
             "home_cluster": str,
@@ -334,6 +340,8 @@ def _load_csv_chunks(
     sample_column: str | None = None,
     sample_mod: int | None = None,
 ) -> int:
+    if not path.exists():
+        return 0
     truncate_table(conn, table)
     total = 0
     reader = pd.read_csv(

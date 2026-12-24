@@ -19,18 +19,17 @@ def truncate_and_bulk_insert(
     rows: list[tuple],
     *,
     cascade: bool = False,
+    page_size: int = 10_000,
 ) -> int:
     cols_sql = ", ".join(columns)
     cascade_sql = " CASCADE" if cascade else ""
     with conn.cursor() as cur:
         cur.execute(f"TRUNCATE TABLE {table}{cascade_sql}")
-        if rows:
-            psycopg2.extras.execute_values(
-                cur,
-                f"INSERT INTO {table} ({cols_sql}) VALUES %s",
-                rows,
-            )
     conn.commit()
+    if not rows:
+        return 0
+    for i in range(0, len(rows), page_size):
+        bulk_insert_rows(conn, table, columns, rows[i : i + page_size], page_size=page_size)
     return len(rows)
 
 

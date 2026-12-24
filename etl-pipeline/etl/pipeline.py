@@ -109,29 +109,39 @@ def run_pipeline(settings: Settings) -> dict[str, int | None]:
             raise RuntimeError(
                 "clusters is empty. Provide clusters.csv or apply the database seed before running."
             )
+        print(f"clusters: loaded={clusters_loaded} in_db={clusters_count}", flush=True)
 
         antenas_count = load_antenas_flp(conn, data_dir)
+        print(f"antenas_flp: {antenas_count}", flush=True)
         assinantes_count = load_assinantes(conn, data_dir)
+        print(f"assinantes: {assinantes_count}", flush=True)
         tensor_count = load_tensor_concentracao(conn, data_dir)
+        print(f"tensor_concentracao: {tensor_count}", flush=True)
         tensor_fluxo_vias_count = load_tensor_fluxo_vias(conn, data_dir)
+        print(f"tensor_fluxo_vias: {tensor_fluxo_vias_count}", flush=True)
         tensor_mobilidade_count, pct_legacy_tech_by_cluster = load_tensor_mobilidade(
             conn,
             data_dir,
             max_rows=settings.mobilidade_max_rows,
             sample_mod=settings.sample_mod,
         )
+        print(f"tensor_mobilidade: {tensor_mobilidade_count}", flush=True)
         tensor_od_count = load_tensor_od(conn, data_dir)
+        print(f"tensor_od: {tensor_od_count}", flush=True)
         tensor_sequencias_count = load_tensor_sequencias(
             conn,
             data_dir,
             max_rows=settings.sequencias_max_rows,
             sample_mod=settings.sample_mod,
         )
+        print(f"tensor_sequencias: {tensor_sequencias_count}", flush=True)
         tensor_tempo_deslocamento_count = load_tensor_tempo_deslocamento(conn, data_dir)
+        print(f"tensor_tempo_deslocamento: {tensor_tempo_deslocamento_count}", flush=True)
         scored_count = upsert_riesgo_regiao(
             conn,
             compute_riesgo_rows(conn, data_dir, pct_legacy_tech_by_cluster),
         )
+        print(f"riesgo_regiao: {scored_count}", flush=True)
 
         return {
             "clusters_loaded": clusters_loaded,

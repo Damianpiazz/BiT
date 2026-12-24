@@ -4,9 +4,9 @@
 *.db-wal
 *.db-shm
 
-# Data files
-data/
-*.csv
+# Data files (track CSVs in data/ as requested)
+# data/
+# *.csv
 
 # Environment
 .env
