@@ -36,34 +36,15 @@ export const AVAILABLE_MODELS = [
 ];
 
 /**
- * Curated whitelist of NVIDIA NIM chat models (verified against
- * GET https://integrate.api.nvidia.com/v1/models and POST /v1/chat/completions).
+ * Curated whitelist of NVIDIA NIM chat models verified functional with this
+ * account via POST /v1/chat/completions (GET /v1/models lists 33 models, but
+ * several return 404/degraded or queue past the request timeout).
  */
 export const NVIDIA_AVAILABLE_MODELS = [
   {
     id: 'qwen/qwen4-35b-a3b',
     label: 'Qwen 4 35B A3B',
-    description: 'Modelo por defecto de NVIDIA; verificado funcional.',
-  },
-  {
-    id: 'google/gemma-3-12b-it',
-    label: 'Gemma 3 12B IT',
-    description: 'Modelo instructivo de Google en NVIDIA NIM.',
-  },
-  {
-    id: 'minimaxai/minimax-m3.1-flash',
-    label: 'MiniMax M3.1 Flash',
-    description: 'Baja latencia en NVIDIA NIM.',
-  },
-  {
-    id: 'nvidia/nemotron-3.5-lightning-30b-a3b',
-    label: 'Nemotron 3.5 Lightning 30B',
-    description: 'Modelo rápido de NVIDIA.',
-  },
-  {
-    id: 'z-ai/glm-5.3-flash',
-    label: 'GLM 5.3 Flash',
-    description: 'Modelo rápido de Z.ai en NVIDIA NIM.',
+    description: 'Modelo verificado funcional en NVIDIA NIM (respuesta ~60-85s).',
   },
 ];
 
