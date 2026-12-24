@@ -42,9 +42,14 @@ export const AVAILABLE_MODELS = [
  */
 export const NVIDIA_AVAILABLE_MODELS = [
   {
+    id: 'poolside/laguna-xs-2.1',
+    label: 'Laguna XS 2.1',
+    description: 'Modelo por defecto de NVIDIA; verificado funcional y sin razonamiento extenso.',
+  },
+  {
     id: 'qwen/qwen4-35b-a3b',
     label: 'Qwen 4 35B A3B',
-    description: 'Modelo verificado funcional en NVIDIA NIM (respuesta ~60-85s).',
+    description: 'Alternativa de mayor razonamiento; latencia elevada (~60-90s) en NVIDIA NIM.',
   },
 ];
 

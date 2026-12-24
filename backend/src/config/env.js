@@ -24,7 +24,7 @@ const envSchema = z
     OPENROUTER_API_KEY: z.string().optional(),
     OPENROUTER_MODEL: z.string().default('deepseek/deepseek-chat-v3-0324'),
     NVIDIA_API_KEY: z.string().optional(),
-    NVIDIA_MODEL: z.string().default('qwen/qwen4-35b-a3b'),
+    NVIDIA_MODEL: z.string().default('poolside/laguna-xs-2.1'),
     EMBED_MODEL: z.string().default('nvidia/llama-nemotron-embed-vl-1b-v2:free'),
     // Session token exchange: the backend signs its own JWT after validating the
     // Supabase login (see modules/auth). Generate with: openssl rand -base64 48

@@ -12,10 +12,9 @@ const SYSTEM_PROMPT = readFileSync(join(__dirname, 'system-prompt.md'), 'utf-8')
 
 // Upstream (OpenRouter/NVIDIA) can hang or queue a request indefinitely.
 // Without a server-side timeout the fetch never resolves and the whole HTTP
-// request hangs. NVIDIA NIM's reasoning models (qwen/qwen4-35b-a3b) routinely
-// take 60-85s for a full analytical answer, so allow enough headroom while
-// staying under the frontend request timeout (see client.js).
-const AI_TIMEOUT_MS = env.AI_PROVIDER === 'nvidia' ? 85_000 : 45_000;
+// request hangs. NVIDIA NIM queueing is variable (25-90s observed), so allow
+// enough headroom while staying under the frontend request timeout (client.js).
+const AI_TIMEOUT_MS = env.AI_PROVIDER === 'nvidia' ? 100_000 : 45_000;
 
 const PROVIDERS = {
   openrouter: {
