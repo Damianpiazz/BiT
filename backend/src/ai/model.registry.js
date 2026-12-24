@@ -35,12 +35,48 @@ export const AVAILABLE_MODELS = [
   },
 ];
 
-export function getAvailableModels() {
-  return AVAILABLE_MODELS;
+/**
+ * Curated whitelist of NVIDIA NIM chat models (verified against
+ * GET https://integrate.api.nvidia.com/v1/models and POST /v1/chat/completions).
+ */
+export const NVIDIA_AVAILABLE_MODELS = [
+  {
+    id: 'qwen/qwen4-35b-a3b',
+    label: 'Qwen 4 35B A3B',
+    description: 'Modelo por defecto de NVIDIA; verificado funcional.',
+  },
+  {
+    id: 'google/gemma-3-12b-it',
+    label: 'Gemma 3 12B IT',
+    description: 'Modelo instructivo de Google en NVIDIA NIM.',
+  },
+  {
+    id: 'minimaxai/minimax-m3.1-flash',
+    label: 'MiniMax M3.1 Flash',
+    description: 'Baja latencia en NVIDIA NIM.',
+  },
+  {
+    id: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+    label: 'Nemotron 3.5 Lightning 30B',
+    description: 'Modelo rápido de NVIDIA.',
+  },
+  {
+    id: 'z-ai/glm-5.3-flash',
+    label: 'GLM 5.3 Flash',
+    description: 'Modelo rápido de Z.ai en NVIDIA NIM.',
+  },
+];
+
+export function getProviderModels(provider = env.AI_PROVIDER) {
+  return provider === 'nvidia' ? NVIDIA_AVAILABLE_MODELS : AVAILABLE_MODELS;
 }
 
-export function isModelAllowed(id) {
-  return AVAILABLE_MODELS.some((m) => m.id === id);
+export function getAvailableModels() {
+  return getProviderModels();
+}
+
+export function isModelAllowed(id, models = getAvailableModels()) {
+  return models.some((m) => m.id === id);
 }
 
 /**
@@ -49,8 +85,10 @@ export function isModelAllowed(id) {
  * user/request (see modules/models and query.controller).
  */
 export function getDefaultModel() {
-  const fromEnv = env.OPENROUTER_MODEL;
+  const fromEnv =
+    env.AI_PROVIDER === 'nvidia' ? env.NVIDIA_MODEL : env.OPENROUTER_MODEL;
+  const models = getAvailableModels();
   // If the env default isn't in the whitelist, fall back to the first allowed
   // model so the runtime never serves a model the UI can't display/select.
-  return isModelAllowed(fromEnv) ? fromEnv : AVAILABLE_MODELS[0].id;
+  return isModelAllowed(fromEnv, models) ? fromEnv : models[0].id;
 }

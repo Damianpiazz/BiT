@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { env } from '../config/env.js';
-import { getDefaultModel } from './model.registry.js';
+import { getDefaultModel, getProviderModels, isModelAllowed } from './model.registry.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // The system prompt is source-of-truth code, co-located in the AI module.
@@ -10,32 +10,53 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // only documents the rationale behind it.
 const SYSTEM_PROMPT = readFileSync(join(__dirname, 'system-prompt.md'), 'utf-8').trim();
 
-// Upstream (OpenRouter/provider) can hang or queue a request indefinitely.
+// Upstream (OpenRouter/NVIDIA) can hang or queue a request indefinitely.
 // Without a server-side timeout the fetch never resolves and the whole HTTP
 // request hangs. Abort well under the frontend request timeout so the client
 // receives a clean error instead of waiting forever.
-const OPENROUTER_TIMEOUT_MS = 45_000;
+const AI_TIMEOUT_MS = 45_000;
 
+const PROVIDERS = {
+  openrouter: {
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    apiKey: () => env.OPENROUTER_API_KEY,
+    label: 'OpenRouter',
+  },
+  nvidia: {
+    url: 'https://integrate.api.nvidia.com/v1/chat/completions',
+    apiKey: () => env.NVIDIA_API_KEY,
+    label: 'NVIDIA',
+  },
+};
+
+// Exported under the original name so existing callers/tests keep working;
+// AI_PROVIDER selects the upstream (OpenRouter by default, NVIDIA when set).
 export async function callOpenRouter(userMessage, model) {
-  if (!env.OPENROUTER_API_KEY) {
+  const provider = PROVIDERS[env.AI_PROVIDER] ?? PROVIDERS.openrouter;
+  const apiKey = provider.apiKey();
+  if (!apiKey) {
     return {
       role: 'assistant',
       content: `[MOCK] Basado en los datos proporcionados, se identificaron las siguientes brechas territoriales en la región consultada. **Sugerencia estratégica:** Se recomienda priorizar inversión en infraestructura 4G en las zonas identificadas antes de implementar programas de inclusión digital.\n\nCLUSTERS_DESTACADOS: ["SANTO_AMARO"]`,
     };
   }
 
+  // A persisted preference from another provider must never be sent upstream.
+  const allowedModels = getProviderModels(env.AI_PROVIDER);
+  const resolvedModel = isModelAllowed(model, allowedModels) ? model : getDefaultModel();
+
   let response;
   try {
-    response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    response = await fetch(provider.url, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         // Per-request model resolved by the caller (body > user preference).
         // Falls back to the server default (see model.registry.js).
-        model: model || getDefaultModel(),
+        model: resolvedModel,
         // Cap length: the system prompt asks for ~120 words, but some models
         // (e.g. DeepSeek) ignore it and ramble, which raises latency and trips
         // the frontend request timeout. max_tokens is the hard guardrail.
@@ -46,29 +67,29 @@ export async function callOpenRouter(userMessage, model) {
           { role: 'user', content: userMessage },
         ],
       }),
-      signal: AbortSignal.timeout(OPENROUTER_TIMEOUT_MS),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
   } catch (err) {
     if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
       throw new Error(
-        `OpenRouter request timed out after ${OPENROUTER_TIMEOUT_MS / 1000}s (provider hung or queued)`,
+        `${provider.label} request timed out after ${AI_TIMEOUT_MS / 1000}s (provider hung or queued)`,
         { cause: err }
       );
     }
-    throw new Error(`OpenRouter request failed: ${err?.message ?? err}`, { cause: err });
+    throw new Error(`${provider.label} request failed: ${err?.message ?? err}`, { cause: err });
   }
 
   if (!response.ok) {
     const body = await response.text().catch(() => '');
     throw new Error(
-      `OpenRouter error: ${response.status} ${response.statusText} — ${body || '(sin cuerpo)'}`
+      `${provider.label} error: ${response.status} ${response.statusText} — ${body || '(sin cuerpo)'}`
     );
   }
 
   const data = await response.json();
   const message = data?.choices?.[0]?.message;
   if (!message) {
-    throw new Error(`OpenRouter returned no choices: ${JSON.stringify(data)}`);
+    throw new Error(`${provider.label} returned no choices: ${JSON.stringify(data)}`);
   }
   return message;
 }

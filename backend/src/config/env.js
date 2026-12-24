@@ -20,8 +20,11 @@ const envSchema = z
     // without it (the session pooler 5432 is not available on this project).
     DIRECT_URL: z.string().min(1).optional(),
     // AI / RAG (optional: services degrade to mock/no-RAG when absent).
+    AI_PROVIDER: z.enum(['openrouter', 'nvidia']).default('openrouter'),
     OPENROUTER_API_KEY: z.string().optional(),
     OPENROUTER_MODEL: z.string().default('deepseek/deepseek-chat-v3-0324'),
+    NVIDIA_API_KEY: z.string().optional(),
+    NVIDIA_MODEL: z.string().default('qwen/qwen4-35b-a3b'),
     EMBED_MODEL: z.string().default('nvidia/llama-nemotron-embed-vl-1b-v2:free'),
     // Session token exchange: the backend signs its own JWT after validating the
     // Supabase login (see modules/auth). Generate with: openssl rand -base64 48
